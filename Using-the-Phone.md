@@ -36,7 +36,7 @@ projects and tags behave identically.
 Settings has four ways to change the look:
 
 - **Appearance** — System, Light or Dark.
-- **Theme** — the same twelve families as the Mac: Todoist (red on white), Plain, Paper, Mist, Catppuccin, Nord, Gruvbox, Dracula, Tokyo Night, Vesper, Graphite and Midnight. The Todoist family is the default; the others use the Mac palettes.
+- **Theme** — twelve families: Tomato (red on white), Plain, Paper, Mist, Catppuccin, Nord, Gruvbox, Dracula, Tokyo Night, Vesper, Graphite and Midnight. Pick a light theme and a dark theme separately; Tomato is the default for both. The light choice is used whenever the app is light and the dark choice whenever it is dark, so the two palettes stay independent of each other. Outside Tomato, medium-priority yellow uses one clear gold/yellow pair so it never reads as brown or as red, and high-priority red uses one vivid red pair so it never looks muted.
 - **Accent** — the theme's own accent, a **Wallpaper** colour from Android's Material You palette (Android 12 and later), or a custom tone chosen from eleven presets. Each preset has a light and a dark version, so there is no colour picker to fiddle with.
 - **App icon** — six launcher colours: red, blue, green, orange, purple and graphite. Changing one replaces the home-screen icon in place.
 
@@ -64,6 +64,9 @@ A defer date after the due date is rejected before saving, with the message unde
   `due:friday`, `defer:tomorrow`, `est:45m`, `repeat:every week` and `!`.
 - **Task detail** shows notes, dates, tags and subtasks, with complete,
   reopen and move to Trash.
+- Lists that support bulk actions have a checklist button at the top right.
+  Tap it to enter select mode; it becomes a close button, and tapping it again
+  leaves select mode.
 
 ## Security
 
@@ -83,7 +86,7 @@ Inbox, Today, Forecast and Browse show a small hand-drawn illustration when they
 
 ## Home screen and reminders
 
-- **Widget**: add Flowlist from the Android widget picker to see today's and Inbox counts. Tap it to open the app.
+- **Widget**: add Flowlist from the Android widget picker to see today's and Inbox counts. Tap it to open the app. The **+** button opens the floating capture card in its own task, so it does not pull the app forward when Flowlist is in the background. A widget set to **Follow app** updates its colours immediately when the app theme changes.
 - **Due reminders**: Settings → Due reminders schedules a quiet summary when tasks are due today or overdue. Android 13 and later asks for notification permission the first time; nothing is sent off the device.
 
 ## Settings
@@ -123,9 +126,12 @@ the other rows move aside and the list settles into the new order on release.
 
 **Parallel**, **Sequential** and **One-off** are the three step modes; only one
 is active. The drag grip for both subtasks and one-off steps is at the far right
-of the row. Parallel and Sequential show child tasks. One-off shows
+of the row. Parallel and Sequential show child tasks; in Sequential only the
+first incomplete child can be ticked and later rows are dimmed. One-off shows
 checklist-style steps that tick, drag and delete in place and never appear as
-tasks.
+tasks. Switching to One-off with child tasks asks first: each child becomes a
+step, and notes, dates, tags and priority are removed. Switching back restores
+the steps as subtasks.
 
 The project picker is as wide as its row. Its last item is **Create new
 project**, and the tag row ends with a **+** chip for a new tag; both select the
@@ -146,7 +152,11 @@ again removes the offline copy.
 the same attachment list as files. The dialog also takes an optional **Name**;
 leave it empty to show the address as before. Existing links have a rename
 action. Links do not show the offline download button; only file attachments
-can be saved on the phone.
+can be saved on the phone. Attachments alone uses the coloured headings: High is
+red, Medium amber and Low blue; No priority is a filled badge. Date headings use
+the theme accent, and a missing date is a filled badge such as **No due date**.
+In dark mode those badges invert to a white fill with grey text. Other views keep
+their quiet grey headings. Groups leave clear space between each other.
 
 Uploads go over `POST /api/v1/files` and downloads over `GET /api/v1/files`.
 Both require the paired token. Files are capped at 40 MB, and the Mac only
@@ -197,10 +207,19 @@ open project or toggle its tags.
 
 ## Forecast
 
-Forecast opens on a **month grid**. Each day shows how many tasks are due, with
-previous/next month and **Today** controls. Tapping a day lists its tasks below
-the grid. **Agenda** switches back to the rolling two-week list, and the choice is
-remembered across app restarts.
+Forecast opens on a **Todoist-style date strip**. The Month/Agenda selector uses
+roomy pills with clear space between them. Under the month name and its chevron,
+a single week strip shows how many tasks are due each day. The strip begins on
+the current week and does not scroll back before it; swipe left to move a week
+forward, through future months. Drag the strip down, or drag the pill below it,
+to open the full month grid; drag up on the pill to fold it back. The change
+animates smoothly. The month title and its chevron also toggle the grid. The
+grid opens on the month that was visible, and in full mode the **Today** button
+and previous/next month arrows appear and the calendar can move backwards. The
+full month grid scrolls with the task list, so a long day does not squash it.
+Tapping a day lists its tasks below the calendar. **Agenda** switches back to the
+rolling two-week list and hides the month heading and its controls; the choice
+is remembered across app restarts.
 
 ## Saved perspectives
 
@@ -210,23 +229,34 @@ perspective. Long-press a perspective in the drawer and drag it up or down to
 change the order; the new order is remembered. **Priorities** uses a level
 icon, so it is not confused with **Flagged**.
 
-The drawer has a **Saved** section. **New perspective** builds a view from any
-combination of text, project, tag, priority and due window, each chosen from a
-labelled dropdown with a scrollable menu. It then chooses grouping (project,
-due date, tag, folder), sorting (due, name, priority, flagged, estimate) and
-whether completed tasks appear. Saved perspectives use
-the Mac's `save_perspective` command, so they appear there too; the row menu
-edits or deletes them.
+The drawer has a **Saved** section. **New perspective** opens as a card below
+the status bar and matches the Mac editor:
+text, Inbox only, Flagged only, Status, Projects, Tags with child tags,
+Priorities, Due and Defer windows, an estimate range, grouping, sorting and
+whether completed tasks appear. Grouping covers project, folder, tag, due,
+defer, flagged and estimate; sorting covers manual, due, defer, name, priority,
+flagged, estimate, created and completed. Saved perspectives use the Mac's
+`save_perspective` command, so they appear there too; the row menu edits or
+deletes them. Each list’s sort is remembered for that view, so changing Inbox
+does not reorder Today, Forecast or the other destinations.
 
 ## Perspectives and the drawer
 
 The bottom bar holds four perspectives and **Settings** on the far right.
 Settings → Appearance → **Bottom bar** assigns each of the four slots; picking
-a perspective that already lives in another slot swaps the two.
+a perspective that already lives in another slot swaps the two. Every row in
+the drawer shows its task count when the count is non-zero. Tags and Nearby
+count tasks rather than tags, and zero counts stay hidden. A saved perspective
+with nothing matching shows a bare tick instead.
 
 Review, Completed, Archive, Trash, Tags, Priorities, Changed and Attachments
 open as full pages, not modal sheets. Back returns to the previous perspective.
 Inside Tags, Back first returns to the tag list, then leaves Tags.
+
+In **Trash**, swipe right to restore a task and left to delete it permanently;
+the delete swipe still asks before purging. Settings → Tasks → **Trash swipes**
+can swap those sides or turn swipes off, which brings the Restore and Delete
+buttons back.
 
 The hamburger lists only the perspectives that are **not** on the bottom bar,
 under a **Perspectives** heading, with the connection status pinned at the

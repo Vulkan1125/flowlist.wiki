@@ -55,8 +55,14 @@ Every capture is undoable with `⌘Z`, even after the panel has closed.
 - `Tab` / `⇧Tab` nest and unnest the selection. `⌥↑` / `⌥↓` move it among its
   siblings.
 - `Tab` indents the selected task under the task above; `⇧Tab` outdents it.
-- A task circle takes its priority colour: red for high, yellow for medium and
-  blue for low. Completed tasks keep the filled accent check.
+- A task circle takes a vivid priority colour: red for high, yellow for medium
+  and blue for low. Priority rings are a little thicker than neutral circles so
+  the signal reads clearly on every theme. Completed tasks keep the filled
+  accent check. The title starts just after the circle with a little breathing
+  room. The subtask chevron sits immediately beside the title, and the flag
+  follows one circle width later; without a chevron the flag keeps the same
+  one-circle gap from the title. That gap is part of the chevron's click
+  target, so the small chevron is easier to hit.
 - Subtasks start collapsed. The chevron on a parent opens and closes them; `za` toggles, `zo`
   opens and `zc` closes.
 - Flag with `!` or `⌘D`; the flag sits left of the title and shows on hover in
@@ -81,14 +87,24 @@ leaving the list.
   apply it to **This occurrence** or the **Whole series**. Future occurrences
   inherit the series priority.
 - **Subtasks** are an inline list: tick a child, click its title to open it,
-  drag the grip to reorder, or type in the field at the bottom to add one.
+  drag the grip to reorder, or type in the field at the bottom to add one. The
+  step-type chips, the subtask rows and the add field have clear space between
+  them.
   **Separate** moves a child to the end of the project (or the Inbox). You can
   also press `Tab` to indent the selected task under the one above, or drag a
   task onto another task.
+- **Editing text** uses a real caret. Click to place it, double-click to select
+  a word, triple-click to select everything, or drag to select a run. The
+  add-subtask field and the sheet fields follow the same mouse rules.
 - **One step type per task.** Choose **Parallel**, **Sequential** or
   **One-off**. Parallel and Sequential show child tasks; One-off shows
   checklist-style steps that tick, drag and delete in place and never appear as
-  tasks.
+  tasks. In Sequential, only the first incomplete child can be ticked; later
+  rows are dimmed and name the task that must finish first.
+- **Converting to one-off asks first.** Each child becomes a checklist step.
+  Task-only details such as notes, dates, tags and priority are removed; the
+  title and completion state stay. Switching back restores each step as a
+  subtask.
 - **Drag a subtask out of its parent** by dropping it on the lower third of a
   root-level task in the middle pane (or in a gap between root tasks). The row
   tints to show the target, and the task becomes a top-level task beside it.
@@ -159,13 +175,29 @@ titles itself **Search** and ranks the closest matches first.
 ## Organising
 
 - **New project / folder / tag / perspective**: `⇧⌘N`, `⌥⌘N`, `⌃⌘N`, `⇧⌘P`.
+- **Saved perspectives** share one editor with the phone: text, Inbox only,
+  Flagged only, Status, Projects, Tags with child tags, Priorities, Due and
+  Defer windows, an estimate range, grouping and sorting, and completed tasks.
+  Both platforms offer project/folder/tag/due/defer/flagged/estimate grouping
+  and manual/due/defer/name/priority/flagged/estimate/created/completed sorting.
+  Project grouping puts tasks with no project under **No project** instead of an
+  Inbox heading.
 - Right-click a sidebar row for Open, Rename, Delete, New child, project status
   and tag location. Rename is also `⌘R`.
 - Drag tasks between projects, tags and parents; drag projects into folders.
 - **Sort** and **Group** chips at the top of the list open a menu of orders.
   **Available** keeps only tasks you can start now; **Priority** filters by
   priority. The choices are remembered per view.
-- The **Calendar** chip in Forecast folds the month grid away.
+- The **Calendar** chip in Forecast hides and restores the calendar, and
+  remembers whether it was the week strip or the full month. Hiding also clears
+  any picked day, so the list always returns to the full agenda. The chevron
+  beside the month name folds the full month to the current-week strip; the
+  strip's chevron opens the full month again. The week strip remembers the week
+  it was on, moves one Monday-first week at a time (forward only) with the
+  arrows or horizontal scroll, and keeps the selected weekday; clicking the
+  selected day again clears the filter. While a day is picked, the count under
+  the view title names it, as in “1 task for 23 Nov”. The full month is
+  unchanged, including its bottom resize grip.
 
 ## Undo
 
@@ -175,13 +207,15 @@ The status bar names the last action and its Undo until the next one.
 
 ## Settings
 
-Press `⌘,`. The sheet has seven sections on the left (`⌘1`…`⌘7` jump between
-them):
+Press `⌘,`. The sheet opens at a fixed size and can be resized from the grip in
+its bottom-right corner. When the content no longer fits, a thin Zed-style
+scrollbar appears along the right edge; drag its thumb or click the track to
+move. It has seven sections on the left (`⌘1`…`⌘7` jump between them):
 
 - **Appearance** — theme family, light/dark, Plain's accent presets and custom
   colour picker, screen eyedropper, six Dock icon colours, and the window
   controls.
-- **Sidebar** — which rail sections appear and which rows carry counts.
+- **Sidebar** — a collapsible matrix of every rail item with **Hide** and **Hide count** boxes, indented under their heading. Every heading starts collapsed and opening one closes the rest. A ticked box hides the row and strikes its name through; hiding a row also greys out its count box, since a count on a hidden row makes no sense. Inbox, Today and Trash always stay and have no Hide box at all. Saved perspectives show their open count, or a bare tick when nothing matches.
 - **Workflow** — Vim mode, macOS due reminders, and the review/changed/completed windows.
 - **Nearby** — the radius used by the Nearby view.
 - **Trash** — how many days deleted tasks stay restorable.
