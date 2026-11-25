@@ -13,7 +13,11 @@ accent picker. Every family is one click away in Settings → Appearance.*
 There are three ways to add a task:
 
 - **`⌃⌥Space`** from any app opens the floating capture panel over what you are
-  doing. The main window stays where it is.
+  doing; press it again to put the panel away. The main window stays where it
+  is.
+- **`⌘O`** opens Quick Open, one palette for perspectives, folders, projects,
+  tags and priorities. Type to filter; `↑`/`↓` move, `Return` opens and `Esc`
+  closes.
 - **Add task** in the title bar opens the same panel over the Flowlist window.
 - **`n`** puts the caret in the capture bar at the top of the list, when the
   view has one.
@@ -22,13 +26,15 @@ There are three ways to add a task:
 
 The line is parsed as you type, and the chips under it show where the task will
 land. A plain thought goes to the Inbox; `::Project` files it into a project;
-`due:` and `defer:` schedule it into Today or Forecast.
+`due:` and `defer:` schedule it into Today or Forecast; `planned:` records a
+planning date without changing availability.
 
 | Text | Meaning |
 | --- | --- |
 | `#writing`, `#work/website` | tag (nested tags are created as needed) |
 | `::Website`, `::Work/Website` | project (created if missing) |
-| `due:friday`, `defer:tomorrow`, `due:(next monday 9am)` | dates |
+| `due:friday`, `defer:tomorrow`, `planned:(next monday)`, `due:3d` | dates |
+| `fsr:1h30m`, `fsr:2d`, or bare `fsr` | full-screen reminder time; bare `fsr` follows due |
 | `est:45m`, `est:2h30m` | estimate |
 | `repeat:every week` | repeat rule |
 | `!` | flag |
@@ -71,7 +77,11 @@ Every capture is undoable with `⌘Z`, even after the panel has closed.
   flag, move and delete work on the whole selection.
 
 The right edge of each row reads in one order: attachments, project, `#tag`
-chips, estimate, due date, deferred date and repeat.
+chips, estimate, planned date, due date, deferred date and repeat. A plan that
+has slipped shows its original date in the Past plans group rather than moving
+forward. Each date
+carries its own mark, matching OmniFocus: a signpost for Planned, a clock on a
+calendar for Due and a turning arrow for Defer; hovering names the field.
 
 ## The inspector
 
@@ -112,10 +122,10 @@ leaving the list.
   preview an image or PDF in the app; PDFs step with `←` / `→`. `open` hands the
   file to its default app. Removing an attachment asks first and leaves the
   file on disk; Undo restores the row.
-- **Tags**, **Project**, **Defer**, **Due**, **Estimate** and **Repeat** are
-  one click away. A date opens a calendar and a clock-face time picker. A
-  defer date after the due date is refused with a toast, so the picker stays
-  open for another choice.
+- **Tags**, **Project**, **Defer**, **Planned**, **Due**, **Estimate** and
+  **Repeat** are one click away. A date opens a calendar and a clock-face time
+  picker. A defer date after the due date is refused with a toast, so the
+  picker stays open for another choice. Planned never changes availability.
 - **To project** converts the task and its subtasks into a project. **Delete**
   and **Complete** finish the task.
 
@@ -143,9 +153,9 @@ The rail is the map of the library:
 
 | View | Shows |
 | --- | --- |
-| **Inbox** | unscheduled tasks — no project, no due or defer date |
-| **Today** | due today, deferred to today, and overdue |
-| **Forecast** | the month calendar and upcoming dated work |
+| **Inbox** | unscheduled tasks — no project, no due or defer date (a planned date does not count) |
+| **Today** | due or planned today (including inherited plans), deferred to today, overdue, and slipped plans |
+| **Forecast** | the month calendar and upcoming due, deferred and planned work; project rows sit above each day's tasks, the collapsed strip has **Past** and **Future** end tiles, the **Planned** chip hides planned-only rows, and work more than 30 days out sits under **Next month and later**, folded |
 | **Review** | projects whose review date has arrived |
 | **Projects** | every project at a glance |
 | **Tags** | tasks grouped by context |
@@ -175,19 +185,63 @@ titles itself **Search** and ranks the closest matches first.
 ## Organising
 
 - **New project / folder / tag / perspective**: `⇧⌘N`, `⌥⌘N`, `⌃⌘N`, `⇧⌘P`.
+- **Icons and emoji**: click the icon button to open a card. Switch between the
+  **Icons** and **Emoji** tabs, type to search, or paste an emoji; Return picks
+  the first match. Projects and saved views share the same card. The card grows
+  with the sheet rather than trapping the scroll wheel.
+- **Settings → Workflow → Forecast** can make the Forecast badge count only
+  due items, ignoring planned and deferred work.
+- **Right-click a project** for Open, Rename, **Edit project…**, status and
+  Delete. The Edit sheet covers the name, notes, defer, planned and due dates,
+  review cadence, type and icon. Tasks inherit the project's dates: defer gates
+  when they become available, due caps their deadline, and planned is a
+  constraint-free default. A task or parent task can defer later or fall due
+  earlier than the project, never the other way around. Dropping a task whose
+  dates break the rule opens an **Adjust dates?** sheet; confirming changes the
+  dates and completes the move together. Cancel leaves everything untouched.
+  The same sheet appears when typing a project into the task inspector or when
+  a project date change would clamp existing tasks. Editing a task date that
+  violates its container keeps the field open with a direct message such as
+  “Due date cannot be later than the project’s due date”. A time later on the
+  same day is allowed. When a date comes from the project or a parent action group, the
+  inspector says “Defer with project”, “Planned with project” or “Due with
+  project” (or “with parent”) instead of implying the task owns it.
+- **Right-click a folder** for Open, Rename, **Edit folder…**, New project here,
+  New subfolder and Delete.
 - **Saved perspectives** share one editor with the phone: text, Inbox only,
-  Flagged only, Status, Projects, Tags with child tags, Priorities, Due and
-  Defer windows, an estimate range, grouping and sorting, and completed tasks.
-  Both platforms offer project/folder/tag/due/defer/flagged/estimate grouping
-  and manual/due/defer/name/priority/flagged/estimate/created/completed sorting.
+  Flagged only, Status, Projects, Tags with child tags, Priorities, Due,
+  Planned and Defer windows (including **Later / none**), full-screen reminder
+  marks (yes or no, including inherited marks), an estimate range, grouping,
+  sorting, completed tasks, **Icon** and **Description**. Pinned views sort to
+  the top of SAVED; pin or unpin from the row's context menu
+  (`perspective add --pinned` for the CLI). The description appears under the
+  view title; leave it empty and the view says “Saved perspective”.
+  `perspective add --description` sets it from the CLI. Each view can take a
+  named icon or emoji from a searchable card with **Icons** and **Emoji** tabs
+  (`perspective add --icon`, including `--icon 🏃`). A shipped **Running** view
+  lists started work that is not due yet. It can be edited or deleted like any
+  other saved view. Folding SAVED hides every saved view, pinned or not.
+  Both platforms offer project/folder/tag/due/defer/flagged/estimate
+  grouping and manual/due/defer/name/priority/flagged/estimate/created
+  sorting; the Mac editor also offers Planned grouping, sorting and a Planned
+  dates filter.
   Project grouping puts tasks with no project under **No project** instead of an
   Inbox heading.
 - Right-click a sidebar row for Open, Rename, Delete, New child, project status
   and tag location. Rename is also `⌘R`.
 - Drag tasks between projects, tags and parents; drag projects into folders.
 - **Sort** and **Group** chips at the top of the list open a menu of orders.
+  **Default** means “use this view’s natural order or grouping”; **Manual**
+  means your drag-and-drop order; **None** means one flat list with no
+  headings.
   **Available** keeps only tasks you can start now; **Priority** filters by
   priority. The choices are remembered per view.
+- Projects appear in Forecast on their own due, defer and planned dates. A
+  project row shows its icon, name, status, dates and progress; clicking opens
+  the project. The day’s **Tasks** section follows, with tasks from those
+  projects first, so the first task is not read as a child of the project row.
+  Completed and dropped projects stay out, and the **Planned** chip also hides
+  planned-only project rows.
 - The **Calendar** chip in Forecast hides and restores the calendar, and
   remembers whether it was the week strip or the full month. Hiding also clears
   any picked day, so the list always returns to the full agenda. The chevron
@@ -210,12 +264,17 @@ The status bar names the last action and its Undo until the next one.
 Press `⌘,`. The sheet opens at a fixed size and can be resized from the grip in
 its bottom-right corner. When the content no longer fits, a thin Zed-style
 scrollbar appears along the right edge; drag its thumb or click the track to
-move. It has seven sections on the left (`⌘1`…`⌘7` jump between them):
+move. The section rail stays put while the chosen section scrolls. It has
+eight sections on the left (`⌘1`…`⌘8` jump between them):
 
 - **Appearance** — theme family, light/dark, Plain's accent presets and custom
-  colour picker, screen eyedropper, six Dock icon colours, and the window
-  controls.
-- **Sidebar** — a collapsible matrix of every rail item with **Hide** and **Hide count** boxes, indented under their heading. Every heading starts collapsed and opening one closes the rest. A ticked box hides the row and strikes its name through; hiding a row also greys out its count box, since a count on a hidden row makes no sense. Inbox, Today and Trash always stay and have no Hide box at all. Saved perspectives show their open count, or a bare tick when nothing matches.
+  colour picker, screen eyedropper, six Dock icon colours, a background with a
+  shared opacity, and the window controls. **Use custom background** reveals
+  the background controls; when it is off the pickers, thumbnails, opacity and
+  notes stay out of the card.
+  **Use separate backgrounds for light and dark modes** reveals a second
+  picker; otherwise one photo covers both.
+- **Sidebar** — a collapsible matrix of every rail item with **Hide** and **Hide count** boxes, indented under their heading. Every heading starts collapsed and opening one closes the rest. A ticked box hides the row and strikes its name through; hiding a row also greys out its count box, since a count on a hidden row makes no sense. Inbox, Today and Trash always stay and have no Hide box at all. Saved perspectives show their open count, or a bare tick when nothing matches. **Hide empty custom views** drops a saved view from the rail while its filter matches nothing and brings it back as soon as a task does.
 - **Workflow** — Vim mode, macOS due reminders, and the review/changed/completed windows.
 - **Nearby** — the radius used by the Nearby view.
 - **Trash** — how many days deleted tasks stay restorable.
@@ -227,23 +286,40 @@ move. It has seven sections on the left (`⌘1`…`⌘7` jump between them):
 
 ### Reminders
 
-**Settings → Workflow → Reminders** can schedule a macOS notification for every
+**Settings → Reminders** (its own sidebar item) can schedule a macOS notification for every
 task due in the next 30 days. Timestamped tasks remind at their time; date-only
 tasks remind at 09:00 local. Toggling it on asks macOS for permission, and
-**Send test** checks that banners are working.
+**Send test** checks that banners are working. **Pause media on full-screen
+reminders** pauses system playback when a reminder opens and resumes it when the
+reminder closes. macOS asks for **Device control and data access** for this;
+allow Flowlist under Privacy & Security.
 
 **Full-screen reminders** are opt-in per task, project or folder. Mark a task
-in the inspector, or tick **Full-screen reminder** while capturing a task or
-creating a project or folder. A marked task, and every task inside a marked
+in the inspector, type `fsr:1h30m` in quick capture, or tick **Full-screen
+reminder** while creating a project or folder. A marked task, and every task inside a marked
 project or folder, opens a screen-sized reminder when it comes due while
-Flowlist is running. Complete, Snooze 10 minutes, Open task and Dismiss are on
-that screen; Dismiss and Esc leave the task alone.
+Flowlist is running. Complete, Snooze, Open task and Dismiss are on that
+screen; Dismiss and Esc leave the task alone. **S** cycles the snooze length,
+**Enter** snoozes with it and **⌘Enter** completes the task. When several
+reminders share a time, **View all** (or **V**) opens a temporary Full-screen
+list
+instead of stepping through them. A mark with neither a due nor an explicit
+reminder time is ignored.
 
 The reminder sits on a theme-synced abstract backdrop by default. Pick another
-abstract style, follow the current theme, or choose a wallpaper from
-**Settings → Workflow → Reminder background**; the wallpaper has its own
-opacity. **Settings → Appearance → Background** sets a separate wallpaper
-behind the main window, also with an opacity choice.
+abstract style from its preview, follow the current theme, or choose a
+background from **Settings → Reminders → Reminder background**; the background has
+its own opacity, an optional separate light/dark pair, and a **Send full-screen
+test** button that opens the reminder screen directly. The custom-background
+options appear under **Use custom background**.
+
+When a task is marked for full-screen reminders, its inspector shows **Match
+due date & time**. Leave it on to follow the due stamp, or turn it off and set
+a separate reminder date and time. The date field is greyed out while it
+follows the due stamp, and a reminder cannot be saved in the past. **Snooze
+length** offers 15, 30 or 60 minutes. **Settings → Appearance → Background**
+sets the main-window background, with an optional split between light and dark,
+sharing one opacity choice.
 
 macOS needs an Apple Development or Developer ID signature before it can grant
 notification permission; the reminder window itself works while Flowlist is
@@ -274,7 +350,8 @@ Press **`?`** for the full keyboard and mouse help. The essentials:
 | `⌘L` | add a subtask |
 | `⌘T` | toggle light / dark |
 | `⇧⌘T` / `⌥⌘T` | next / previous theme |
-| `⌘O` | import TaskPaper or JSON |
+| `⌘O` | Quick Open |
+| `⇧⌘O` | import TaskPaper or JSON |
 | `⌘,` | settings |
 
 Vim mode is on by default and covers the list, sidebar and subtask field: `j`/`k`,
