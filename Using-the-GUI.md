@@ -147,7 +147,25 @@ folders and can carry their own tags, dates, attachments and icon.
 - Drag a project onto a folder, onto the LIBRARY heading or onto empty space to
   move it back to the root.
 
+## Focus
+
+Right-click a project or folder and choose **Focus on …**, or type `focus on`
+in Quick Open. Cmd-click selects rows in the rail without opening them; right-click
+a selected row for **Focus on N selected**, status changes across the selected
+projects, or **Delete N selected**. Every perspective then shows only those
+branches, their descendants and their tasks. The sidebar dims everything outside
+the focus, and a full-width banner below the title bar names it. Click the
+banner's ✕ to clear it. The eye beside the back/forward arrows glows while
+focused; click it to end focus, then click it again to restore the previous
+selection. Settings → Workflow can hide the banner; the eye remains, and a
+restored focus shows the banner briefly before it dismisses itself. Inbox and
+Trash stay global, and opening a project or folder outside every focused branch
+leaves focus.
+
 ## Views
+
+Button titles under the header icons can be turned off in **Settings →
+Workflow → Show button titles**. Search has no title.
 
 The rail is the map of the library:
 
@@ -290,9 +308,9 @@ eight sections on the left (`⌘1`…`⌘8` jump between them):
 task due in the next 30 days. Timestamped tasks remind at their time; date-only
 tasks remind at 09:00 local. Toggling it on asks macOS for permission, and
 **Send test** checks that banners are working. **Pause media on full-screen
-reminders** pauses system playback when a reminder opens and resumes it when the
-reminder closes. macOS asks for **Device control and data access** for this;
-allow Flowlist under Privacy & Security.
+reminders** stops system playback when a reminder opens; Flowlist deliberately
+does not start it again when the reminder closes. macOS asks for **Device
+control and data access** for this; allow Flowlist under Privacy & Security.
 
 **Full-screen reminders** are opt-in per task, project or folder. Mark a task
 in the inspector, type `fsr:1h30m` in quick capture, or tick **Full-screen
