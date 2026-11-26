@@ -80,13 +80,15 @@ The right edge of each row reads in one order: attachments, project, `#tag`
 chips, estimate, planned date, due date, deferred date and repeat. A plan that
 has slipped shows its original date in the Past plans group rather than moving
 forward. Each date
-carries its own mark, matching OmniFocus: a signpost for Planned, a clock on a
-calendar for Due and a turning arrow for Defer; hovering names the field.
+carries its own mark: a signpost for Planned, a clock on a calendar for Due and
+a turning arrow for Defer; hovering names the field.
 
 ## The inspector
 
 Toggle the inspector with `i` or `⌘I`. It edits the selected task without
 leaving the list.
+
+![The task inspector](images/gui-inspector.png)
 
 ![A project task selected with the inspector open](images/gui-inspector.png)
 
@@ -96,10 +98,10 @@ leaving the list.
   clear it. Changing the priority of a repeating task opens a small sheet:
   apply it to **This occurrence** or the **Whole series**. Future occurrences
   inherit the series priority.
-- **Subtasks** are an inline list: tick a child, click its title to open it,
-  drag the grip to reorder, or type in the field at the bottom to add one. The
-  step-type chips, the subtask rows and the add field have clear space between
-  them.
+- The **Subtasks** tab is an inline list: tick a child, click its title to open
+  it, drag the grip to reorder, or type in the field at the bottom to add one.
+  The step-type chips, the subtask rows and the add field have clear space
+  between them.
   **Separate** moves a child to the end of the project (or the Inbox). You can
   also press `Tab` to indent the selected task under the one above, or drag a
   task onto another task.
@@ -122,17 +124,99 @@ leaving the list.
   preview an image or PDF in the app; PDFs step with `←` / `→`. `open` hands the
   file to its default app. Removing an attachment asks first and leaves the
   file on disk; Undo restores the row.
-- **Tags**, **Project**, **Defer**, **Planned**, **Due**, **Estimate** and
-  **Repeat** are one click away. A date opens a calendar and a clock-face time
-  picker. A defer date after the due date is refused with a toast, so the
-  picker stays open for another choice. Planned never changes availability.
+- A selected task has two inspector tabs: **Properties** and **Subtasks**.
+  Properties holds the fields below; Subtasks holds the subtask list and its
+  Parallel / Sequential / One-off choice.
+- Every Properties section has a disclosure triangle. Collapsing a section
+  shortens the sheet without hiding the others, and the choice is remembered
+  per device.
+- **Tags**, **Project**, **Defer**, **Planned**, **Due**, **Estimate**,
+  **Repeat** and **Notifications** are one click away. A date opens a calendar
+  and a clock-face time picker. A defer date after the due date is refused with
+  a toast, so the picker stays open for another choice. Planned never changes
+  availability.
+- **Repeat** uses compact controls: a repeat checkbox, one interval box
+  with an editable number and a day/week/month/year dropdown, and segmented
+  choices for **Due Date** or **Defer Until Date** and for **Completion** or
+  **Assigned Dates**. When the unit is **Days**, a single Sunday-to-Saturday
+  row appears. Leave it clear to repeat every day; select S/M/T/W/T/F/S to
+  repeat only those weekdays. When weekdays are selected the interval bar shows
+  a greyed-out “custom”. The line beneath says the result in plain words, such
+  as “Every Monday and Wednesday, from the assigned dates, scheduling the next
+  due date.”
+- **Tags** is its own section above Notifications, with a bordered chip box and
+  a `+` control. Clicking the box or `+` opens the add field; Enter adds the
+  tag. **Notes & Attachments** sits in the old Tags position, before Dates.
+- **Notifications** is the only place for alerts now. Add a default back, a
+  relative alert or an absolute custom time from **Add Notification**; no
+  separate Alerts field is needed. Every task notification has a checkbox on
+  its right; the section says “Check a notification to show it full screen
+  instead of as a banner”. Only one can be checked at a time.
+- **Empty sections start folded.** For example, a task with no notes does not
+  spend space on Notes & Attachments, and a task with no notifications folds
+  that section until one is added.
 - **To project** converts the task and its subtasks into a project. **Delete**
   and **Complete** finish the task.
 
+## Batch editing
+
+Select two or more tasks with `Cmd`-click or `Shift`-click. The inspector becomes
+a batch editor for **Project**, **Tags**, **Defer**, **Planned**, **Due**,
+**Priority**, **Flag** and **Estimate**.
+
+- Empty fields stay unchanged.
+- `none` or `clear` clears a date, project or estimate.
+- Tags accept comma-separated names; prefix one with `-` to remove it.
+- **Apply** changes every selected task in one undoable step. If strict project
+  or parent dates reject any task, the entire batch rolls back and the reason
+  stays in the inspector.
+
+## Notifications
+
+Notifications are built from three layers:
+
+1. **Default notifications** in Settings → Reminders:
+   - Defer
+   - Planned
+   - Latest start (due minus estimate)
+   - Due
+2. **Per-item notifications**, shown in the inspector’s Notifications section.
+   Defaults that are removed disappear from the list and can be added back from
+   **Add Notification**.
+3. **Extra alerts**:
+   - relative alerts anchored to Due, Defer/Available or Planned,
+   - absolute custom notifications for a specific date and time.
+
+The Notifications section sorts rows by time and shows the label and firing
+time. **Add Notification** lists the removed defaults that apply to the item,
+then **Before Due…** for a relative alert and **Custom Notification…** for an
+absolute one. The relative sheet takes an event and a timing such as `-15m` or
+`+1h`. Each task row’s checkbox makes that notification open a full-screen
+reminder; checking another notification moves the reminder. Relative alerts no longer
+need a separate text field at the top of the inspector.
+
+Date-only relative alerts use 9:00 local. Date-only custom notifications use the
+custom-notification default time from Settings. Alerts follow inherited
+project/action dates. Completed tasks, Trash and closed projects are skipped.
+Latest Start requires both a due date and an estimate. Repeating tasks carry
+relative alerts to the next occurrence; absolute custom notifications are
+removed from the generated next occurrence.
+
+The inspector lists default, relative and custom notifications and lets you
+remove them or add more. Projects, not only tasks, use the same schedule. CLI/MCP
+can set the same fields, including on `add` and `project edit`.
+
+Flowlist uses the system local time zone. Attaching a floating or fixed time
+zone to each date would change the date model, sync and Android storage, so it
+remains a separate upgrade rather than a notification-only change.
+
 ## Projects and reviews
 
-Create a project with `⇧⌘N` (or **＋ Project** at the bottom of the rail). A
-project can be **Parallel** (all tasks available), **Sequential** (one at a
+Create a project with `⇧⌘N` (or **＋ Project** at the bottom of the rail).
+
+![A project outline](images/gui-project.png)
+
+A project can be **Parallel** (all tasks available), **Sequential** (one at a
 time) or single-action, and Active, On hold, Done or Dropped. Projects live in
 folders and can carry their own tags, dates, attachments and icon.
 
@@ -142,8 +226,9 @@ folders and can carry their own tags, dates, attachments and icon.
   type.
 - Click **Review now** after a review; the next date moves on by the project's
   interval.
-- Click the review line (*Review Nov 28 · every 7 day(s)*) to change the
-  interval later. The same line in the inspector opens the same sheet.
+- The inspector’s **Review** section shows **Next Review**, an inline
+  **Review Every** stepper and the derived **Last Reviewed** date. **Change**
+  opens a small sheet for the exact next date and cadence.
 - Drag a project onto a folder, onto the LIBRARY heading or onto empty space to
   move it back to the root.
 
@@ -164,6 +249,8 @@ leaves focus.
 
 ## Views
 
+![Today](images/gui-today.png)
+
 Button titles under the header icons can be turned off in **Settings →
 Workflow → Show button titles**. Search has no title.
 
@@ -173,7 +260,7 @@ The rail is the map of the library:
 | --- | --- |
 | **Inbox** | unscheduled tasks — no project, no due or defer date (a planned date does not count) |
 | **Today** | due or planned today (including inherited plans), deferred to today, overdue, and slipped plans |
-| **Forecast** | the month calendar and upcoming due, deferred and planned work; project rows sit above each day's tasks, the collapsed strip has **Past** and **Future** end tiles, the **Planned** chip hides planned-only rows, and work more than 30 days out sits under **Next month and later**, folded |
+| **Forecast** | the month calendar and upcoming due, deferred and planned work; project rows sit above each day's tasks, the collapsed strip has **Past** and **Future** end tiles, the **Planned** chip hides planned-only rows, and work more than 30 days out sits under **Later**, folded; the nearer horizon is **Later this month**. A designated **Forecast tag** and optional flagged undated actions appear above Past |
 | **Review** | projects whose review date has arrived |
 | **Projects** | every project at a glance |
 | **Tags** | tasks grouped by context |
@@ -216,7 +303,7 @@ titles itself **Search** and ranks the closest matches first.
   constraint-free default. A task or parent task can defer later or fall due
   earlier than the project, never the other way around. Dropping a task whose
   dates break the rule opens an **Adjust dates?** sheet; confirming changes the
-  dates and completes the move together. Cancel leaves everything untouched.
+  dates and completes the move together. Escape leaves everything untouched.
   The same sheet appears when typing a project into the task inspector or when
   a project date change would clamp existing tasks. Editing a task date that
   violates its container keeps the field open with a direct message such as
@@ -226,25 +313,61 @@ titles itself **Search** and ranks the closest matches first.
   project” (or “with parent”) instead of implying the task owns it.
 - **Right-click a folder** for Open, Rename, **Edit folder…**, New project here,
   New subfolder and Delete.
-- **Saved perspectives** share one editor with the phone: text, Inbox only,
-  Flagged only, Status, Projects, Tags with child tags, Priorities, Due,
-  Planned and Defer windows (including **Later / none**), full-screen reminder
-  marks (yes or no, including inherited marks), an estimate range, grouping,
-  sorting, completed tasks, **Icon** and **Description**. Pinned views sort to
-  the top of SAVED; pin or unpin from the row's context menu
-  (`perspective add --pinned` for the CLI). The description appears under the
-  view title; leave it empty and the view says “Saved perspective”.
-  `perspective add --description` sets it from the CLI. Each view can take a
-  named icon or emoji from a searchable card with **Icons** and **Emoji** tabs
-  (`perspective add --icon`, including `--icon 🏃`). A shipped **Running** view
-  lists started work that is not due yet. It can be edited or deleted like any
-  other saved view. Folding SAVED hides every saved view, pinned or not.
-  Both platforms offer project/folder/tag/due/defer/flagged/estimate
-  grouping and manual/due/defer/name/priority/flagged/estimate/created
-  sorting; the Mac editor also offers Planned grouping, sorting and a Planned
-  dates filter.
-  Project grouping puts tasks with no project under **No project** instead of an
-  Inbox heading.
+- **Saved perspectives have two tabs.** **Simple** is the original editor:
+  the common checkboxes and pop-up filters for Inbox, Flagged, Status,
+  Projects, Tags, Priorities, dates, full-screen reminders, estimate and text.
+  **Comprehensive** is the full rule tree. A new view starts on
+  Simple; a view with nested or advanced rules opens on Comprehensive so
+  nothing is flattened silently. Both tabs share the icon, Group actions by
+  and Sort actions by controls.
+- **Comprehensive rules** use a quiet contents list: indented
+  rule text in one soft rounded panel, with a faint **Add a new rule** at the
+  bottom. Click a row to edit it. Hover a row for a small plus and a `⋯` menu;
+  the menu has Edit, Add Rule After/Inside, Turn Off, Duplicate, Move and
+  Delete. **All / Any / None** rows end with a colon and indent their children.
+  Guide lines mark each depth. Drag a row onto a group to nest it. Choose
+  **Availability** again to create a second Availability row. **Comment** rows
+  annotate the tree without filtering. The rule catalogue and its headings are
+  indented, and the whole sheet can be resized from its bottom-right grip; the
+  size is remembered. Duration rules
+  include less than, greater than and a custom between range, with a
+  custom-minutes box. Grouping also covers Tags (combined), Completed, Dropped,
+  Added, Changed and Next Review; sorting also covers Due & Flagged, Tag,
+  Added, Changed, Dropped and Next Review.
+  The catalogue covers **Status: Due Soon / Flagged**, all five
+  **Availability** choices, **Has an estimated duration**, **less than**,
+  **greater than** and **between** with 5/15/30/60-minute shortcuts and a
+  custom-minutes box, **Has a due / planned / defer date**, **Has date in
+  range** (due, planned, defer, completed, dropped, added or changed; On,
+  Yesterday, Today, Tomorrow, In the past, In the next or Between), with a
+  calendar picker beside On and Between dates, **Is repeating**, **Is untagged**, all five **Has a tag that…** choices,
+  **Is tagged with any of / all of**, **Is a project, group, or neither**,
+  **Is in the Inbox**, **Is in a single actions list**, all seven
+  **Has a project that…** choices, **Is contained within project or folder**,
+  **Matches search terms** and the logic groups. **Due Soon** uses the
+  **Due soon (days)** value in Settings → Workflow → Forecast. Rules also
+  filter projects, so **Is a project**, project-status, project-tag and
+  project-date rules put matching projects above the task rows. Drag a rule
+  onto a group to nest it. Date fields accept the same natural phrases as the
+  rest of Flowlist, not only `YYYY-MM-DD`. **First Available** shows one action
+  per parallel project (all available actions in a single-actions list).
+  **Group by** and **Sort by** sit below Contents. The sheet previews how many
+  tasks the current tree matches before Save. Pinned views sort to the top of
+  SAVED; pin or unpin from the row's context menu (`perspective add --pinned`
+  for the CLI). The description appears under the view title; leave it empty
+  and the view says “Saved perspective”. `perspective add --description` sets
+  it from the CLI. Each view can take a named icon or emoji from a searchable
+  card with **Icons** and **Emoji** tabs (`perspective add --icon`, including
+  `--icon 🏃`). A shipped **Running** view lists started work that is not due
+  yet. It can be edited or deleted like any other saved view. Folding SAVED
+  hides every saved view, pinned or not.
+  The Mac editor covers project, folder, tag, tags-combined, due, defer,
+  planned, completed, dropped, added, changed, next-review, flagged and
+  estimate grouping, and manual, due, defer, planned, name, priority, flagged,
+  estimate, created, completed, due-&-flagged, tag, added, changed, dropped and
+  next-review sorting. The phone keeps the original flat editor but evaluates
+  the full nested rule tree from the Mac. Project grouping puts tasks with no
+  project under **No project** instead of an Inbox heading.
 - Right-click a sidebar row for Open, Rename, Delete, New child, project status
   and tag location. Rename is also `⌘R`.
 - Drag tasks between projects, tags and parents; drag projects into folders.
@@ -254,6 +377,17 @@ titles itself **Search** and ranks the closest matches first.
   headings.
   **Available** keeps only tasks you can start now; **Priority** filters by
   priority. The choices are remembered per view.
+- **Settings → Workflow → Forecast tag** names a tag whose undated actions
+  appear in Forecast without needing a date. **Show flagged undated tasks** does
+  the same for flagged actions. A task that already has a due, defer or planned
+  date stays in its date section instead of duplicating.
+- **Settings → Calendar** enables read-only macOS Calendar events. They sit
+  above each day's tasks under a **Calendar** heading, and the month grid shows
+  event chips with the calendar's colour. The week strip counts events with the
+  day's tasks. The same section lists each calendar (Work, Holidays, Birthdays
+  and so on) with a switch, so you can keep only the ones you want. The first
+  enable asks for Calendar access; if it is denied, the same section opens
+  System Settings. Events are never added to the library.
 - Projects appear in Forecast on their own due, defer and planned dates. A
   project row shows its icon, name, status, dates and progress; clicking opens
   the project. The day’s **Tasks** section follows, with tasks from those
@@ -278,6 +412,8 @@ theme change. Press `⌘Z`, or use the arrow in the title bar. `⇧⌘Z` redoes.
 The status bar names the last action and its Undo until the next one.
 
 ## Settings
+
+![Settings](images/gui-settings.png)
 
 Press `⌘,`. The sheet opens at a fixed size and can be resized from the grip in
 its bottom-right corner. When the content no longer fits, a thin Zed-style
@@ -304,10 +440,12 @@ eight sections on the left (`⌘1`…`⌘8` jump between them):
 
 ### Reminders
 
-**Settings → Reminders** (its own sidebar item) can schedule a macOS notification for every
-task due in the next 30 days. Timestamped tasks remind at their time; date-only
-tasks remind at 09:00 local. Toggling it on asks macOS for permission, and
-**Send test** checks that banners are working. **Pause media on full-screen
+**Settings → Reminders** switches on macOS notifications per type: Defer,
+Planned, Latest Start and Due. Timestamped items remind at their time; date-only
+items remind at 09:00 local. Toggling notifications on asks macOS for
+permission. Relative alerts are extra to those defaults; the notification body
+includes the project, up to two tags and whether the alert is early, on time or
+late. **Send test** checks that banners are working. **Pause media on full-screen
 reminders** stops system playback when a reminder opens; Flowlist deliberately
 does not start it again when the reminder closes. macOS asks for **Device
 control and data access** for this; allow Flowlist under Privacy & Security.
@@ -348,7 +486,7 @@ build is ad-hoc signed, so this sheet shows **Blocked for this ad-hoc build**.
 Use an Apple Development or Developer ID certificate when packaging (`set
 FLOWLIST_SIGN_IDENTITY=…` before `scripts/package.sh`) to enable reminders.
 
-Changes preview live. **Cancel** puts back the theme, accent and window
+Changes preview live. **Escape** puts back the theme, accent and window
 controls the sheet opened with; **Save** keeps them.
 
 ## Keyboard
