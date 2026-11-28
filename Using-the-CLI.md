@@ -295,24 +295,37 @@ List tags with their paths and usage.
 | `--folder <FOLDER>` | Folder path. |
 | `--note <NOTE>` | Notes. |
 | `--due`, `--defer`, `--planned` | Project dates. |
-| `--review-days <DAYS>` | Review interval. |
+| `--review-days <DAYS>` | Review interval. Moves next review unless `--next-review` is given. |
 | `--sequential` | Sequential project. |
 | `--kind <KIND>` | `parallel`, `sequential`, `single_actions`. |
+| `--completion <MODE>` | `auto` marks the project done with its last task; `manual` leaves it active. |
 | `--icon <ICON>` | Named icon or one emoji. |
 | `--attach <ATTACHMENTS>` | File or link. Repeatable. |
 
 **`flowlist project list [--closed]`**
 
+`--closed` includes Done, Dropped and archived projects.
+
 **`flowlist project edit <ID>`**
 
 Options: `--name`, `--note`, `--folder`, `--due`, `--defer`, `--planned`,
-`--review-days`, `--next-review`, `--sequential`, `--kind`, `--icon`,
+`--review-days`, `--next-review`, `--completion`, `--sequential`, `--kind`, `--icon`,
 `--attach`, `--clear-attachments`, `--alerts`, `--remove-notification`,
 `--restore-notification`, `--custom-notification`, `--clear-custom-notifications`.
+`--review-days` moves the next review to the last reviewed date plus the new
+interval; `--next-review` sets an explicit date and wins. `--completion auto`
+marks the project done with its last open task; `manual` keeps it active.
 
 **`flowlist project status <ID> <STATUS>`**
 
-`active`, `on-hold`, `done`, `dropped`.
+`active`, `on-hold`, `done`, `dropped`. Done and Dropped archive automatically
+when Settings → Workflow → Archive is on; otherwise they stay in the library
+with a tick or ×.
+
+**`flowlist project archive <ID>... [--undo]`**
+
+Archives one or more projects in one undoable step. `--undo` restores them.
+Archived projects stay out of the active project list and perspectives.
 
 **`flowlist project review <ID> [--on <DATE>]`**
 
@@ -328,6 +341,11 @@ The project’s tasks move to Trash.
 
 **`flowlist folder rename <ID> <NAME>`**
 
+**`flowlist folder archive <ID> [--undo]`**
+
+Archives every project inside the folder, including nested folders, in one
+undoable step. `--undo` restores them.
+
 **`flowlist folder remove <ID>`**
 
 Nested folders and their projects are removed; tasks move to Trash.
@@ -340,7 +358,9 @@ Nested folders and their projects are removed; tasks move to Trash.
 | --- | --- |
 | `--filter <JSON>` | Filter tree as JSON. |
 | `--group-by <GROUP>` | Grouping value. |
-| `--sort <SORT>` | Sort value. |
+| `--sort <SORT>` | Sort value for actions. |
+| `--project-group <GROUP>` | Group matching projects by `project`, `folder`, `due`, `defer`, `planned`, `review`, `added` or `changed`. |
+| `--project-sort <SORT>` | Sort matching projects by `name`, `due`, `defer`, `planned`, `review`, `created`, `added`, `changed` or `manual`. |
 | `--show-completed` | Include completed tasks. |
 | `--pinned` | Keep above the saved section. |
 | `--icon <ICON>` | Named icon or one emoji. |

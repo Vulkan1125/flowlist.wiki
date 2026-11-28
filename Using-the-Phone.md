@@ -45,14 +45,18 @@ Settings has four ways to change the look:
 
 Tap a task to open the editor. Change the title and notes, then set:
 
-- due and defer dates with Android's date and time pickers (or clear either),
+- due, defer and planned dates with Android's date and time pickers (or clear any),
+- repeat rules: an interval, fixed or after-completion, due-again or defer-another, a weekday strip for day-based rules, and an end that never stops, stops on a date, or stops after N times. The editor shows how many occurrences are already done and, for fixed schedules, the projected last date,
 - project, priority (H, M or L), the flag and an estimate. The selected pill and the task circle share the priority colour: red for H, yellow for M and blue for L,
 - any existing tag,
 - files through **Add attachment**, and web links through **Add link**.
 
 **Save** sends one `update_task` command through the same engine as the Mac, plus a `set_task_tags` command when tags changed. On a repeating task, changing the priority asks whether to apply it to **This task** or **All repeats**; the series choice uses `set_task_priority` with `series: true`.
 
-A defer date after the due date is rejected before saving, with the message under the date rows. Clearing a date, project, estimate or repeat sends an explicit `null`, which now clears that field instead of leaving the old value in place. It works offline: the change waits with the other queued operations and syncs later. Complete and Move to Trash are in the same sheet; the snackbar undoes either.
+A defer date after the due date is rejected before saving, with the message under the date rows. Clearing a date, project, estimate or repeat sends an explicit `null`, which now clears that field instead of leaving the old value in place. It works offline: the change waits with the other queued operations and syncs later. Complete, **Convert to project** and Move to Trash are in the same sheet; the
+snackbar undoes any of them. Converting keeps the task's folder, notes, tags,
+dates and attachments, turns its subtasks and checklist items into project
+tasks, opens the new project, and undoes as one step.
 
 ## Screens
 
@@ -67,7 +71,11 @@ A defer date after the due date is rejected before saving, with the message unde
   reopen and move to Trash.
 - Lists that support bulk actions have a checklist button at the top right.
   Tap it to enter select mode; it becomes a close button, and tapping it again
-  leaves select mode.
+  leaves select mode. The pencil in the selection bar opens **Batch edit**:
+  only the fields you fill are applied, covering project (including Inbox),
+  add or remove tags with their parent paths, due/defer/planned dates,
+  priority, flag and estimate. The list updates immediately and the snackbar
+  undoes the whole batch as one step.
 
 ## Security
 
@@ -89,7 +97,7 @@ Inbox, Today, Forecast and Browse show a small hand-drawn illustration when they
 
 - **Widget**: add Flowlist from the Android widget picker to see today's and Inbox counts. Tap it to open the app. The **+** button opens the floating capture card in its own task, so it does not pull the app forward when Flowlist is in the background. A widget set to **Follow app** updates its colours immediately when the app theme changes.
 - **Due reminders**: Settings → Due reminders schedules a quiet summary when tasks are due today or overdue. Android 13 and later asks for notification permission the first time; nothing is sent off the device.
-- **Full-screen reminders**: mark a task, project or folder when creating or editing it, then turn on Settings → Full-screen reminders. A marked task wakes the screen and opens an alarm-style reminder when it comes due; Complete, Snooze 10 minutes, Open Flowlist and Dismiss are on that screen. Each marked task can follow its due time or set its own reminder date and time in the task editor. Android may ask separately for notification, full-screen-intent and exact-alarm permission on recent versions.
+- **Full-screen reminders**: mark a task, project or folder when creating or editing it, then turn on Settings → Full-screen reminders. A marked task wakes the screen and opens a full-bleed reminder using the selected theme or reminder preset, following the app's light or dark mode: light mode paints the pale preset with dark type, dark mode the deep preset with white type. The task title, time and project sit above a slide-to-complete track. Drag the check to finish, use the top-right **Dismiss**, or use the minus and plus buttons to set the snooze length before tapping the snooze pill. Dismissing, snoozing or finishing here also clears the matching Mac reminder while the server is connected. **Open Flowlist** jumps to Today. Each marked task can follow its due time or set its own reminder date and time in the task editor. The alarm notification also carries **Dismiss** and **Snooze** buttons, so the shade can handle it without opening the reminder. Tasks that come due together share one card: it says how many are due, offers a read-only **View all** list and **Open Flowlist**, which opens a Due now page in the app with all of them. Tap a task there for its details; **Back** returns to the list without losing the others, and **Close** leaves the page, and **Dismiss** clears the whole batch. Only the first alarm rings; later ones in the same minute stay silent, and the batch card has no per-task complete or snooze controls. Android may ask separately for notification, full-screen-intent and exact-alarm permission on recent versions. Turning the setting on asks for **Display over other apps**, so the reminder can cover another app, such as a video, while the phone is unlocked; without it the alarm notification still appears. An alarm the Mac already dismissed, snoozed or completed stands down before it takes the screen. Settings → Notifications → **Pause media** stops audio and video while the reminder is up, then lets them resume.
 - **Backgrounds**: Settings → Appearance lets you choose a background for the app and set its opacity. The photo is copied into app storage, so it stays available without the picker; replace or remove it from the same card. Settings → Notifications → Reminder background gives the full-screen reminder its own setting: the twelve theme ambient gradients (with **Match theme**), or the same background with a separate opacity.
 
 ## Settings
@@ -98,7 +106,7 @@ Settings is grouped into cards:
 
 - **Appearance** — system/light/dark, theme, accent and launcher icon.
 - **Tasks** — first day of the week, the default time used by the date sheet,
-  haptics and swipe actions.
+  haptics, swipe actions and the row metadata line.
 - **Notifications** — due reminders, permission state and a test notification.
 - **Connection** — the Mac address, live status, last sync, a manual sync and
   unpairing.
@@ -182,10 +190,20 @@ Priority is shown by the task circle and the selected pill: red for high,
 yellow for medium and blue for low. A flagged task shows a single flag at the
 far right of its row; priorities never add their own flag.
 
+The line under the title carries the project, due and planned dates, checklist
+and estimate counts, tags and any blocking tag. An upcoming defer date gets a
+clock mark and a repeating task a repeat arrow, matching the Mac; the repeat
+rule reads in full, such as **every 2 weeks (defer another)**. The line stays
+on one row and ellipsizes when it runs out of space.
+
 Subtasks start collapsed. Tap the chevron at the right of a parent row to open
-or close its children. Long-press a task to drag it: drop it on another task to
-nest it, or on the lower half of a root task to move it back to the project
-root at that position. The whole row tints while it is the target.
+or close its children. Long-press a task to drag it: the middle of another row
+nests it, the top edge places it before that sibling and the bottom edge places
+it after, so root tasks and subtasks reorder in manual order. While dragging, a
+shelf at the bottom offers **Inbox**, project and tag targets plus **Choose
+project…** and **Choose tag…** lists for the rest, since the phone has no
+visible sidebar during a drag. A project move, Inbox move or tag add shows a
+snackbar Undo. The whole row tints while it is the target.
 
 
 Settings → About → **Check for updates** reads the latest GitHub release and
@@ -193,15 +211,32 @@ offers the APK when a newer version exists.
 
 ## Projects, folders and tags
 
-**Browse** groups open projects under their folders. **New project** and
-**New folder** sit at the top of the list. A folder is a section header with
-its own menu: edit it, create a project or child folder inside, or delete the
-whole tree. A project's menu edits its name, folder and status, archives it, or
-deletes it and moves its tasks to Trash.
+**Browse** groups open projects under their folders; tapping anywhere on a
+folder row folds or opens its projects. **New project** and **New folder** sit
+at the top of the list. A folder is a section header with its own menu: edit it,
+create a project or child folder inside, or delete the whole tree. A project's menu edits its name, folder, status, dates and tags, archives it,
+or deletes it and moves its tasks to Trash. A project opens as a full page
+with a back arrow and a banner for status, type, review, progress, dates and
+notes. The header search is limited to that project; sort and grouping sit
+beside it, the header filter menu narrows by priority, and **Completed** and
+**Available** filter the rows. The plus button
+adds a task straight into the open project. The editor also manages project
+files and links: add an attachment, add a named link, or remove either before
+saving.
 
-The project editor also opens from the pencil beside a project's name. Status
+The project editor also opens from the pencil beside a project's name. The
+icon row shows the current icon and opens the full picker only when tapped;
+tags wrap onto as many rows as they need. Status
 choices are Active, On Hold, Done and Dropped; Done and Dropped leave Browse
-and appear in Archive.
+and appear in Archive. **Complete with last action** marks the project done
+when its last task is ticked. **Archived** hides the project from Browse and
+shows it in Archive without changing its status. Each Archive row shows the
+project icon, how many of its tasks are done, and its status with the Mac's
+check, cross or pause. Swipe right to reopen a Done or Dropped project (or to
+clear an explicit archive) and swipe left to delete it after the same
+confirmation as Browse; both swipes give the haptic tick. Settings → Library →
+**Archive closed projects** does the same automatically for Done and Dropped
+projects.
 
 **Tags** has a New tag row. Each tag's menu renames or re-parents it, or
 deletes it from every task and project. Tag names and sibling uniqueness follow
@@ -221,8 +256,16 @@ grid opens on the month that was visible, and in full mode the **Today** button
 and previous/next month arrows appear and the calendar can move backwards. The
 full month grid scrolls with the task list, so a long day does not squash it.
 Tapping a day lists its tasks below the calendar. **Agenda** switches back to the
-rolling two-week list and hides the month heading and its controls; the choice
-is remembered across app restarts.
+rolling list and hides the month heading and its controls; the choice is
+remembered across app restarts.
+
+Forecast covers due dates plus defer dates; **Planned** adds planned dates and
+**Due only** drops both defer and planned. A project with a due, defer or
+planned date appears as a project row above that day's tasks, with its status.
+Settings → Library → **Forecast** picks one undated tag and whether undated
+flagged tasks join the list; those appear under **Tagged** and **Flagged** in
+Agenda. Long-press a task and drop it on a month or week day to move its due
+date there; a timed task keeps its clock time, and the snackbar undoes it.
 
 ## Saved perspectives
 
@@ -243,9 +286,19 @@ same tasks here. Building or rearranging that tree is a Mac editor feature.
 Grouping covers project, folder, tag, due, defer, flagged and estimate;
 sorting covers manual, due, defer, name, priority, flagged, estimate, created
 and completed. Saved perspectives use the Mac's `save_perspective` command, so
-they appear there too; the row menu edits or deletes them. Each list’s sort is
+they appear there too; the row menu edits or deletes them. The editor also sets
+a one-line description, a glyph (a named icon or one emoji), and **Pin to top**.
+Pinned views sit in a **Pinned** block above **Saved**, default to a pin glyph,
+and stay visible when empty. The description shows under the view title. On a
+tablet the rail lists saved views after the built-ins. Each list’s sort is
 remembered for that view, so changing Inbox does not reorder Today, Forecast or
-the other destinations.
+the other destinations. The header also carries a filter menu with **Available
+only** and All/High/Medium/Low priority, plus a grouping menu on Inbox, Today
+and the task-based More lists. Grouping covers project, folder, tag, due,
+defer, priority, flag, estimate, added and completed. Filter, grouping and
+sort choices are remembered per view; saved views keep the grouping set in
+their editor. Settings → Library → **Hide empty views** hides saved
+views that match nothing right now; pinned views are never hidden.
 
 ## Perspectives and the drawer
 
@@ -253,8 +306,8 @@ The bottom bar holds four perspectives and **Settings** on the far right.
 Settings → Appearance → **Bottom bar** assigns each of the four slots; picking
 a perspective that already lives in another slot swaps the two. Every row in
 the drawer shows its task count when the count is non-zero. Tags and Nearby
-count tasks rather than tags, and zero counts stay hidden. A saved perspective
-with nothing matching shows a bare tick instead.
+count tasks rather than tags, and zero counts stay hidden; an empty saved
+perspective leaves the slot blank.
 
 Review, Completed, Archive, Trash, Tags, Priorities, Changed and Attachments
 open as full pages, not modal sheets. Back returns to the previous perspective.
@@ -273,9 +326,15 @@ Tag counts match the tag view: active tasks only, including child tags, never
 completed or trashed tasks.
 
 Settings lives in the fifth tab. Its home lists Appearance, Tasks, Library,
-Notifications, Connection and About, and each opens a short page with a back
-arrow. The header no longer carries a gear. **Settings → Tasks → Open on**
-chooses Inbox, Today, Forecast or Library for a normal launch.
+Drawer, Notifications, Connection and About, and each opens a short page with a
+back arrow. **Drawer** has an eye and count control for every built-in row and
+saved view, plus switches for the Perspectives and Saved sections. Inbox,
+Today and Trash always stay visible; hidden rows and counts also leave the
+bottom bar and tablet rail. On a child page the child's name becomes the main heading and the bottom
+bar steps away, leaving the back arrow and the page content. The header no
+longer carries a gear. **Settings → Tasks → Open on** chooses Inbox, Today,
+Forecast or Library for a normal launch, and **Rows → Row metadata** can hide
+the project, date, tag and count line under every task title.
 
 Library defaults — review interval, changed window, completed visibility and
 trash retention — write through `update_settings`, so the Mac sees the same

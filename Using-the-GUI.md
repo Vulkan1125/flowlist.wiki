@@ -143,7 +143,11 @@ leaving the list.
   repeat only those weekdays. When weekdays are selected the interval bar shows
   a greyed-out “custom”. The line beneath says the result in plain words, such
   as “Every Monday and Wednesday, from the assigned dates, scheduling the next
-  due date.”
+  due date.” An **Ends** row sets **Never**, **On date** (opening the calendar
+  under the date box) or **After N** times with a −/+ stepper. The same
+  summary line names the count already done and, for fixed schedules, the
+  projected last occurrence; after-completion rules say the dates follow each
+  completion.
 - **Tags** is its own section above Notifications, with a bordered chip box and
   a `+` control. Clicking the box or `+` opens the add field; Enter adds the
   tag. **Notes & Attachments** sits in the old Tags position, before Dates.
@@ -229,6 +233,31 @@ folders and can carry their own tags, dates, attachments and icon.
 - The inspector’s **Review** section shows **Next Review**, an inline
   **Review Every** stepper and the derived **Last Reviewed** date. **Change**
   opens a small sheet for the exact next date and cadence.
+- The inspector also has **Complete with last action**. On, the project is
+  marked Done when its last open task is completed. Off, it stays active.
+  When it has tasks but none left open, the rail shows no count or badge.
+  Opening it says **“All caught up — no active tasks.”** A tick is reserved
+  for a project whose status is Done. A **Completed (n)** row opens the
+  finished tasks under their own **Completed** heading. Single-action lists
+  always stay manual.
+- A project **On Hold** shows a pause marker in the rail. Its tasks and
+  subtasks are dimmed and cannot be completed until the project is set back to
+  Active.
+- The project inspector’s status row has an **Archive** icon at its right.
+  The project row’s right-click menu has the same action; a folder’s menu
+  archives every project inside it. Archiving takes the project and its
+  actions out of every active list, count and reminder; the Archive keeps
+  them. Done projects show a tick and Dropped ones an × when they stay in the
+  library.
+- **Settings → Workflow → Archive** controls whether Done and Dropped projects
+  move to Archive automatically. It is on by default; turn it off to keep them
+  visible in the active library.
+- Project headings use just the project name in Projects and folder views.
+  Only the chevron opens or closes the tasks. Clicking the heading itself shows
+  the project in the inspector without leaving the view; Cmd-click opens the
+  project. Folder tasks indent under the heading, with a little space before
+  the next project, and their separators start at the circle rather than under
+  the indentation.
 - Drag a project onto a folder, onto the LIBRARY heading or onto empty space to
   move it back to the root.
 
@@ -243,9 +272,11 @@ the focus, and a full-width banner below the title bar names it. Click the
 banner's ✕ to clear it. The eye beside the back/forward arrows glows while
 focused; click it to end focus, then click it again to restore the previous
 selection. Settings → Workflow can hide the banner; the eye remains, and a
-restored focus shows the banner briefly before it dismisses itself. Inbox and
-Trash stay global, and opening a project or folder outside every focused branch
-leaves focus.
+restored focus shows the banner briefly before it dismisses itself. Rail counts
+follow the focus: tags, folders, projects, priorities, Inbox and saved views
+count only what is inside it, and tags with nothing in focus dim. Inbox and
+Trash stay in the rail, though an Inbox task is outside every focused branch.
+Opening a project or folder outside every focused branch leaves focus.
 
 ## Views
 
@@ -271,7 +302,7 @@ The rail is the map of the library:
 | **Flagged** | everything marked `!` |
 | **Completed** | recently finished tasks |
 | **Changed** | recently edited tasks |
-| **Archive** | finished and dropped projects |
+| **Archive** | archived projects |
 | **Trash** | deleted tasks, restorable until the retention window ends |
 | **Attachments** | open tasks with files or links |
 | **Nearby** | tags with a location, ranked by distance |
@@ -324,8 +355,8 @@ titles itself **Search** and ranks the closest matches first.
   Projects, Tags, Priorities, dates, full-screen reminders, estimate and text.
   **Comprehensive** is the full rule tree. A new view starts on
   Simple; a view with nested or advanced rules opens on Comprehensive so
-  nothing is flattened silently. Both tabs share the icon, Group actions by
-  and Sort actions by controls.
+  nothing is flattened silently. Both tabs share the icon, Group actions by,
+  Sort actions by, Group projects by and Sort projects by controls.
 - **Comprehensive rules** use a quiet contents list: indented
   rule text in one soft rounded panel, with a faint **Add a new rule** at the
   bottom. Click a row to edit it. Hover a row for a small plus and a `⋯` menu;
@@ -353,7 +384,11 @@ titles itself **Search** and ranks the closest matches first.
   **Matches search terms** and the logic groups. **Due Soon** uses the
   **Due soon (days)** value in Settings → Workflow → Forecast. Rules also
   filter projects, so **Is a project**, project-status, project-tag and
-  project-date rules put matching projects above the task rows. Drag a rule
+  project-date rules put matching projects above the task rows. Set **Group
+  projects by** to folder, project, review or a project date to turn those
+  matches into an organized outline: each project keeps its header and shows
+  its matching actions underneath. **Sort projects by** orders those rows.
+  Drag a rule
   onto a group to nest it. Date fields accept the same natural phrases as the
   rest of Flowlist, not only `YYYY-MM-DD`. **First Available** shows one action
   per parallel project (all available actions in a single-actions list).
@@ -361,7 +396,7 @@ titles itself **Search** and ranks the closest matches first.
   tasks the current tree matches before Save. Pinned views sort to the top of
   SAVED; pin or unpin from the row's context menu (`perspective add --pinned`
   for the CLI). The description appears under the view title; leave it empty
-  and the view says “Saved perspective”. `perspective add --description` sets
+  and the header shows only the view name. `perspective add --description` sets
   it from the CLI. Each view can take a named icon or emoji from a searchable
   card with **Icons** and **Emoji** tabs (`perspective add --icon`, including
   `--icon 🏃`). A shipped **Running** view lists started work that is not due
@@ -434,8 +469,9 @@ eight sections on the left (`⌘1`…`⌘8` jump between them):
   notes stay out of the card.
   **Use separate backgrounds for light and dark modes** reveals a second
   picker; otherwise one photo covers both.
-- **Sidebar** — a collapsible matrix of every rail item with **Hide** and **Hide count** boxes, indented under their heading. Every heading starts collapsed and opening one closes the rest. A ticked box hides the row and strikes its name through; hiding a row also greys out its count box, since a count on a hidden row makes no sense. Inbox, Today and Trash always stay and have no Hide box at all. Saved perspectives show their open count, or a bare tick when nothing matches. **Hide empty custom views** drops a saved view from the rail while its filter matches nothing and brings it back as soon as a task does.
-- **Workflow** — Vim mode, macOS due reminders, and the review/changed/completed windows.
+- **Sidebar** — a collapsible matrix of every rail item with **Hide** and **Hide count** boxes, indented under their heading. Every heading starts collapsed and opening one closes the rest. A ticked box hides the row and strikes its name through; hiding a row also greys out its count box, since a count on a hidden row makes no sense. Inbox, Today and Trash always stay and have no Hide box at all. Saved perspectives show their open count only when it is non-zero; empty ones leave the slot blank. **Hide empty custom views** drops a saved view from the rail while its filter matches nothing and brings it back as soon as a task does.
+- **Workflow** — Vim mode, auto archive, the Focus banner, and the
+  review/changed/completed windows.
 - **Nearby** — the radius used by the Nearby view.
 - **Trash** — how many days deleted tasks stay restorable.
 - **Mobile** — the phone server, pairing code, addresses and paired devices.
@@ -461,11 +497,12 @@ in the inspector, type `fsr:1h30m` in quick capture, or tick **Full-screen
 reminder** while creating a project or folder. A marked task, and every task inside a marked
 project or folder, opens a screen-sized reminder when it comes due while
 Flowlist is running. Complete, Snooze, Open task and Dismiss are on that
-screen; Dismiss and Esc leave the task alone. **S** cycles the snooze length,
-**Enter** snoozes with it and **⌘Enter** completes the task. When several
-reminders share a time, **View all** (or **V**) opens a temporary Full-screen
-list
-instead of stepping through them. A mark with neither a due nor an explicit
+screen; **Dismiss** and **Esc** leave the tasks alone, close the whole batch
+and clear the matching reminders on the paired phone while the mobile server
+is running. **S** cycles the snooze length, **Enter** snoozes with it and
+**⌘Enter** completes the card in front. When several reminders share a time,
+**View all** (or **V**) opens a temporary Full-screen list instead of stepping
+through them; Complete and Snooze still work one card at a time. A mark with neither a due nor an explicit
 reminder time is ignored.
 
 The reminder sits on a theme-synced abstract backdrop by default. Pick another
