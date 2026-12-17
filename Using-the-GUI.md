@@ -83,9 +83,61 @@ forward. Each date
 carries its own mark: a signpost for Planned, a clock on a calendar for Due and
 a turning arrow for Defer; hovering names the field.
 
+### Row layout
+
+The **View** chip holds Sort, Group and Layout in three tabs. The Layout tab
+controls how the current view shows its tasks. Every view remembers its own
+choice, so a compact project list and a roomy Today list can sit side by side.
+
+- **Fluid** keeps the familiar wrapped rows. **Comfortable** is the original
+  spacing; **Compact** trims the vertical air without changing the content.
+  The **Fields** checkboxes hide project, dates, tags, estimate, checklist,
+  attachments, repeat or the flag from this view. The title, completion
+  circle, subtask chevron and drag targets always stay.
+- **Columns** puts each task on one line. Project, Tags, Due and Flag are on by
+  default; Defer, Planned, Estimate and Subtasks can be added. A header strip
+  names the columns: drag a header to reorder it, or drag the divider between
+  two cells to resize a column. While a header is dragged, the header it will
+  land on is highlighted and an edge marker shows which side of it takes the
+  column. Every row has a divider before its first column, and dragging that
+  divider resizes the first column; the header itself keeps a clean left edge.
+  There is no divider after the last column. A dragged header accepts a drop
+  anywhere across the header strip — on a header, between headers or in the
+  empty space to the left — and the pointer's position chooses the landing
+  spot. Widths are saved per view and scale with the pane, so opening the
+  inspector shrinks the columns and closing it restores their proportions
+  instead of leaving them cramped to one side. Headers and every value, including dates, are centered. The
+  header stays put while a long list scrolls, and clicking a header highlights
+  its whole column (click again to clear it). Click a Due, Defer or Planned
+  cell to open its calendar in place, the Flag cell to toggle the flag, or the
+  Subtasks cell to show the inspector's Subtasks tab when the inspector is
+  open. Other cells still open the inspector.
+
+![Fluid rows with the View and Available chips in the header](images/gui-layout-fluid.png)
+
+![The same task in Columns mode](images/gui-layout-columns.png)
+
+The View menu stays open while choices change, and every change is saved to
+the view straight away. The header order is **Available**, **View**,
+**Priority**:
+
+- **Available** is a one-click toggle.
+- **View** keeps a fixed width and shows a small dot only when the sort or
+  grouping changes; a layout change is named inside the card but leaves the
+  chip quiet. The Sort and Group tabs carry their own dots when either value
+  is non-default. Their options sit in two columns, so the menu fits without
+  scrolling.
+- **Priority** is a multi-select dropdown with a chevron. Every row carries a
+  checkbox, and it selects any of All priorities, High, Medium and Low. It
+  matches the sidebar's High / Medium / Low rows. It is hidden when the open view is itself a Priority
+  view.
+
+**Completed** appears where a view can show finished work.
+
 ## The inspector
 
-Toggle the inspector with `i` or `⌘I`. It edits the selected task without
+Toggle the inspector with `i` or `⌘I`. A first launch opens with it visible;
+later launches remember the last choice. It edits the selected task without
 leaving the list.
 
 ![The task inspector](images/gui-inspector-v2.png)
@@ -94,8 +146,38 @@ leaving the list.
 
 - **Title, notes, estimate, repeat** are editable fields. `Tab` / `Enter`
   saves the field and moves to the next one; `Esc` cancels the field.
-- **Priority** is a **None** chip plus High, Medium and Low. Click **None** to
-  clear it. Changing the priority of a repeating task opens a small sheet:
+- **Notes support Markdown.** The inspector shows a capped read-only preview
+  that styles headings, bold, italics, strikethrough, underline, inline code,
+  lists, quotes and inline images. **Open full view** opens the centered editor where
+  all writing happens. It has **Edit** and **Read** modes, and a **Preview**
+  chip to their left that starts off and remembers your last choice; turn it
+  on to see the split live preview. Read shows the full rendered note with no editor. The opaque,
+  borderless surface has toolbar icons with titles underneath, Undo/Redo,
+  text-size buttons and a footer with word and character counts plus reading
+  time. `⌘Z` / `⌘⇧Z` undo and redo note typing; nested list items,
+  strikethrough and underline render in the preview. Top-level lists indent,
+  nested numbered levels restart at `a, b, c` then `i, ii, iii`, and Tab
+  rewrites the source marker to match. Settings → Workflow
+  has separate switches for colored notes and colored inspector Markdown, plus
+  **Add files from notes to Attachments**. Turn that last switch off to keep
+  note files out of Attachments; images still render inline. Long
+  notes and images are capped in the inspector; the inline editor keeps a
+  fixed height and scrolls, while only the expanded editor shows the whole
+  note. The inspector preview keeps a standard text size, while the
+  text-size buttons apply to the expanded editor. Up/Down move between lines
+  and keep the column through short or blank lines; Enter continues bullets,
+  numbered lists and quotes, Tab indents, and
+  `⌘B` / `⌘I` / `⌘U` / `⌘⇧7` / `⌘⇧8` / `⌘⇧9` format. A note without markup still
+  reads as plain text, and the stored value stays Markdown for the CLI and MCP
+  server. Images and links stay in Attachments: pasting a single link, an
+  existing file path or a copied image, or dropping files on the note box,
+  attaches them. Images also insert an inline reference so they display in the
+  note. Attachments added while editing stay pending without a toast each
+  time, then save with the note (Done in full view) with one count in the
+  toast; Cancel, or removing the image reference before saving, keeps them out
+  of Attachments.
+- **Priority** is a dropdown with **No priority**, High, Medium and Low. The
+  current choice shows its flag and a check in the menu. Changing the priority of a repeating task opens a small sheet:
   apply it to **This occurrence** or the **Whole series**. Future occurrences
   inherit the series priority.
 - The **Subtasks** tab is an inline list: tick a child, click its title to open
@@ -132,30 +214,46 @@ leaving the list.
   per device.
 - **Tags**, **Project**, **Defer**, **Planned**, **Due**, **Estimate**,
   **Repeat** and **Notifications** are one click away. A date opens a calendar
-  and a clock-face time picker. A defer date after the due date is refused with
-  a toast, so the picker stays open for another choice. Planned never changes
-  availability.
+  and a time step. Clicking a day stages it and opens two editable boxes for
+  hour and minute; type the values and press **Done** to save the date and
+  time together, or **All day** to save the day without a time. A value
+  outside hour 1–12 or minute 0–59 turns that box red and stops **Done**, so
+  an impossible time is never silently changed. The picker has no shortcut
+  hint lines; the buttons sit below the boxes. Date-only rule and repeat-end
+  pickers still apply as soon as a day is clicked. The picker opens below the
+  whole row and shows a small caret pointing back at the cell. A defer date
+  after the due date is refused with a toast, so the picker stays open for
+  another choice. Planned never changes availability.
 - **Repeat** uses compact controls: a repeat checkbox, one interval box
-  with an editable number and a day/week/month/year dropdown, and segmented
-  choices for **Due Date** or **Defer Until Date** and for **Completion** or
-  **Assigned Dates**. When the unit is **Days**, a single Sunday-to-Saturday
-  row appears. Leave it clear to repeat every day; select S/M/T/W/T/F/S to
-  repeat only those weekdays. When weekdays are selected the interval bar shows
-  a greyed-out “custom”. The line beneath says the result in plain words, such
-  as “Every Monday and Wednesday, from the assigned dates, scheduling the next
-  due date.” An **Ends** row sets **Never**, **On date** (opening the calendar
-  under the date box) or **After N** times with a −/+ stepper. The same
-  summary line names the count already done and, for fixed schedules, the
-  projected last occurrence; after-completion rules say the dates follow each
-  completion.
+  with an editable number and a minutes/hours/day/week/month/year dropdown, and
+  dropdowns for **Schedule the next** (**Due Date** or **Defer Until Date**),
+  **Repeat from** (**Completion** or **Assigned Dates**) and **Ends**
+  (**Never**, **On date** or **After N times**). When the unit is **Days**, a
+  single
+  Sunday-to-Saturday row appears. Leave it clear to repeat every day; select
+  S/M/T/W/T/F/S to repeat only those weekdays. When weekdays are selected the
+  interval bar shows a greyed-out “custom”. **Minutes** and **Hours** move the
+  clock instead of the calendar, so the task needs a time on its due or defer
+  date; a date-only task is refused with a message naming the date, such as
+  **Add a time to the due date first**. When the unit is **Months**, a **Repeat
+  on** dropdown offers **Same date**, full choices such as **1st Monday**
+  through **5th Monday**, or **Last weekend day**, and selecting an nth weekday
+  reveals a **Weekday** row plus a line explaining the exact result. **On
+  date** opens the calendar under the date box; **After N times** shows a typed
+  **After** box and **times** label. The summary line beneath says the result
+  in plain words, such as “Every Monday and Wednesday, from the assigned
+  dates, scheduling the next due date.” It also names the count already done
+  and, for fixed schedules, the projected last occurrence; after-completion
+  rules say the dates follow each completion.
 - **Tags** is its own section above Notifications, with a bordered chip box and
   a `+` control. Clicking the box or `+` opens the add field; Enter adds the
   tag. **Notes & Attachments** sits in the old Tags position, before Dates.
 - **Notifications** is the only place for alerts now. Add a default back, a
   relative alert or an absolute custom time from **Add Notification**; no
   separate Alerts field is needed. Every task notification has a checkbox on
-  its right; the section says “Check a notification to show it full screen
-  instead of as a banner”. Only one can be checked at a time.
+  its right; the section says “Check any notification to show it full screen
+  instead of as a banner”. Any number can be checked, and each selected time
+  opens its own full-screen reminder.
 - **Empty sections start folded.** For example, a task with no notes does not
   spend space on Notes & Attachments, and a task with no notifications folds
   that section until one is added.
@@ -287,7 +385,7 @@ Forecast combines a month grid, a day list and Calendar events:
 ![Forecast](images/gui-forecast-v2.png)
 
 Button titles under the header icons can be turned off in **Settings →
-Workflow → Show button titles**. Search has no title.
+Appearance → Show button titles**. Search has no title.
 
 The rail is the map of the library:
 
@@ -399,8 +497,8 @@ titles itself **Search** and ranks the closest matches first.
   and the header shows only the view name. `perspective add --description` sets
   it from the CLI. Each view can take a named icon or emoji from a searchable
   card with **Icons** and **Emoji** tabs (`perspective add --icon`, including
-  `--icon 🏃`). A shipped **Running** view lists started work that is not due
-  yet. It can be edited or deleted like any other saved view. Folding SAVED
+  `--icon 🏃`). A shipped **Running tasks** view lists started work that is
+  not due yet. It can be edited or deleted like any other saved view. Folding SAVED
   hides every saved view, pinned or not.
   The Mac editor covers project, folder, tag, tags-combined, due, defer,
   planned, completed, dropped, added, changed, next-review, flagged and
@@ -412,12 +510,16 @@ titles itself **Search** and ranks the closest matches first.
 - Right-click a sidebar row for Open, Rename, Delete, New child, project status
   and tag location. Rename is also `⌘R`.
 - Drag tasks between projects, tags and parents; drag projects into folders.
-- **Sort** and **Group** chips at the top of the list open a menu of orders.
+- The **View** chip at the top of the list opens Sort, Group and Layout tabs.
   **Default** means “use this view’s natural order or grouping”; **Manual**
   means your drag-and-drop order; **None** means one flat list with no
-  headings.
-  **Available** keeps only tasks you can start now; **Priority** filters by
-  priority. The choices are remembered per view.
+  headings. **Layout** chooses Fluid or Columns rows, their density and the
+  fields or columns the view shows.
+- **Available** keeps only tasks you can start now. **Priority** opens All /
+  High / Medium / Low as a multi-select list, and is hidden while a Priority
+  view is open. **Completed** shows or hides finished work in project, folder
+  and tag views.
+- The choices are remembered per view.
 - **Settings → Workflow → Forecast tag** names a tag whose undated actions
   appear in Forecast without needing a date. **Show flagged undated tasks** does
   the same for flagged actions. A task that already has a due, defer or planned
@@ -459,19 +561,28 @@ The status bar names the last action and its Undo until the next one.
 Press `⌘,`. The sheet opens at a fixed size and can be resized from the grip in
 its bottom-right corner. When the content no longer fits, a thin Zed-style
 scrollbar appears along the right edge; drag its thumb or click the track to
-move. The section rail stays put while the chosen section scrolls. It has
+move. Dragging the thumb keeps the grabbed point under the pointer instead of
+snapping its top to the cursor. The section rail stays put while the chosen section scrolls. It has
 eight sections on the left (`⌘1`…`⌘8` jump between them):
 
 - **Appearance** — theme family, light/dark, Plain's accent presets and custom
-  colour picker, screen eyedropper, six Dock icon colours, a background with a
-  shared opacity, and the window controls. **Use custom background** reveals
+  colour picker, screen eyedropper, six Dock icon colours, the default row
+  layout (Fluid or Columns), button titles, a background with a slider for its
+  opacity and the original image name under its thumbnail, and the window
+  controls. The default layout is where a view that
+  has never chosen its own row style starts. **Use one layout for every view**
+  captures the current view's mode, density, fields, columns, order, widths and
+  pins and applies them to every perspective, saved view, folder and project.
+  Edit it from **View → Layout** after enabling; a small note in that tab says
+  the change applies everywhere. Turning the switch off restores each view's
+  own layout. **Use custom background** reveals
   the background controls; when it is off the pickers, thumbnails, opacity and
   notes stay out of the card.
   **Use separate backgrounds for light and dark modes** reveals a second
   picker; otherwise one photo covers both.
 - **Sidebar** — a collapsible matrix of every rail item with **Hide** and **Hide count** boxes, indented under their heading. Every heading starts collapsed and opening one closes the rest. A ticked box hides the row and strikes its name through; hiding a row also greys out its count box, since a count on a hidden row makes no sense. Inbox, Today and Trash always stay and have no Hide box at all. Saved perspectives show their open count only when it is non-zero; empty ones leave the slot blank. **Hide empty custom views** drops a saved view from the rail while its filter matches nothing and brings it back as soon as a task does.
-- **Workflow** — Vim mode, auto archive, the Focus banner, and the
-  review/changed/completed windows.
+- **Workflow** — Vim mode, auto archive, the Focus banner, legacy subtasks and
+  the review/changed/completed windows.
 - **Nearby** — the radius used by the Nearby view.
 - **Trash** — how many days deleted tasks stay restorable.
 - **Mobile** — the phone server, pairing code, addresses and paired devices.
